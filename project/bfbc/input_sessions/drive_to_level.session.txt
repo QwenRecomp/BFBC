@@ -1,0 +1,23 @@
+# bfbc session: drive the title from boot to the Sp_01 Green Acres level, without a person.
+#
+# This is the shape the evidence supports (see the recorded run, logs/bfbc_079.log):
+#   the title plays its logo movies by itself (ea_logo_hd.res at 3.7 s, dolbydigital.res at 17.6 s),
+#   the player's presses at 22.4 s and 25.0 s move it on into the level intro (intro.res, greenacres.res at
+#   26.7 s), and the level starts loading at 41.4 s (ui/singleplayer-00.fbrb), AI path data at 46 s.
+# Left with an idle pad it goes the other way: it opens movies\attraction.res - its attract state - and
+# closes its own window. So pressing is required, and the point of the barriers is to know when to stop.
+#
+# "every" repeats a short press (period, count). The barrier that follows a run of presses is evaluated
+# ahead of them, so the pressing stops the moment the title has arrived. Times after a barrier count from
+# the moment it was satisfied.
+
+# From the start: keep aiming at the level. Stop as soon as the level intro begins.
+every 1500 25 press A
+wait_log greenacres.res 120000
+
+# The level-intro screen: press until the level itself begins to load.
+every 1500 25 press A
+wait_log singleplayer-00.fbrb 120000
+
+# Now the title streams on its own; the pad has nothing to do. PathData.hpd is proof the level is in.
+wait_log PathData.hpd 240000

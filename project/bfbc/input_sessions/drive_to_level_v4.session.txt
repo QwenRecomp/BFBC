@@ -1,0 +1,15 @@
+# v4: identical to v3 except the button. Same prefix, and Start instead of A at the level intro.
+#
+# Why: v3 asks whether the level-intro screen takes A (the player's recording pressed A there and it is the
+# only thing we know works by their own hand). If v3 fails at that step, this run separates "the timing was
+# wrong" from "that screen wants a different button" - Xbox titles often gate a level intro on Start, and the
+# guest-side XAM input path does not care which of the two is being emulated.
+
+every 1500 25 press A
+wait_log greenacres.res 120000
+
+800 press START
+1100 release START
+
+wait_log singleplayer-00.fbrb 180000
+wait_log PathData.hpd 240000

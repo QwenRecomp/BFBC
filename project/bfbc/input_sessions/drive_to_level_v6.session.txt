@@ -1,0 +1,32 @@
+# v6: the player's own spacing, taken from their recorded session (out/input/menu_path.script.txt) and
+# aligned to the title's state (logs/bfbc_088.log). This is the shape that reaches gameplay: 1,752 level
+# reads, the level package, terrain, AI path data and the level's opening cutscene.
+#
+# Their session, in the title's state rather than on a stopwatch:
+#   a press ~1.4 s before the level intro movie opens            -> the logo phase ends, greenacres.res opens
+#   then presses at +4.4, +5.9, +7.6, +9.6, +11.4 s after it    -> the intro prompt, Single Player,
+#                                                                   Normal difficulty, and the cutscene skip
+#   the level package opens +7.8 s after the movie began; terrain and AI path data +11.9 s
+# Press durations were 124-189 ms, which is what a thumb does; the shim holds each press 150 ms.
+#
+# Why not continuous pressing: it reaches the level intro and then walks the title out of it
+# (logs/bfbc_083.log). Why not one press: the menu needs one per screen (logs/bfbc_085.log, v5 - the title
+# closed its own window 13 s after a lone press). This file is the middle path, and it is the player's.
+
+every 1500 20 press A
+wait_log greenacres.res 120000
+
+4400 press A
+4550 release A
+5900 press A
+6050 release A
+7600 press A
+7750 release A
+9600 press A
+9750 release A
+11400 press A
+11550 release A
+
+# From here the title loads by itself; pressing more only risks walking it somewhere else.
+wait_log level-00.fbrb 180000
+wait_log PathData.hpd 240000

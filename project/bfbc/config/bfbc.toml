@@ -1,0 +1,112 @@
+# Runtime configuration for the recompiled Battlefield: Bad Company (title 454107F9).
+#
+# The app reads the TOML file at `app.config_file`, `{app.root}/{app.name}.toml` by default, which
+# for this project is the copy of this file next to bfbc.exe (docs:app/settings.md:164). A file that
+# fails to parse stops the run; a missing file is not an error. Settings are named by scope - `[ui]`,
+# `[gpu]`, `[gpu.d3d12]` - and the flat `"gpu.vsync" = false` form means the same thing
+# (docs:app/settings.md:171-179). The old flat names from before 0.11 (`window_width`,
+# `d3d12_readback_resolve`, …) are still accepted as aliases, but each use logs a warning, so this
+# file uses the current names.
+#
+# Command line: the scoped form is `--ui.fullscreen=false`, and a path option may also be written as
+# a separated pair (`--title.game_root extracted`). An unknown name on the command line stops startup
+# instead of being ignored, so a stale flag in a script is an error now, not silence
+# (docs:app/settings.md:236-251).
+#
+# A settings window for these and the other knobs is tools\bfbc_launcher.ps1, started by double-clicking
+# "start game.cmd". For one run it changes nothing here: it passes the equivalent command-line flags,
+# which rank above this file (docs:app/settings.md:59-65). Its "Save as the game's defaults" button is
+# the part that does edit files - it rewrites the lines below in place, comments included, in this file
+# and in the copy next to the executable, so a rebuild cannot undo the choice.
+
+[ui]
+# Run in an ordinary resizable window instead of the default fullscreen
+# (docs:reference/cvars.md:327 - ui.fullscreen defaults to true).
+fullscreen = false
+window_width = 1280
+window_height = 720
+
+# Not here on purpose: the content paths. title.game_root, app.user_root and app.cache_root are
+# resolved before the config file is read, so a path key here is read too late for the game root -
+# the run then stops with "title.game_root was not provided" (the same failure as logs/bfbc_064.log
+# under the old names). Starting the game without any arguments is handled in src/bfbc_app.h,
+# OnConfigure, which writes them at the title layer; that layer is below the config file, the
+# environment and the command line, so a player can still override any of them (docs:app/settings.md:65).
+
+[gpu.d3d12]
+# Render correctly. Without this the picture is very dark (reported while playing, 2026-11-07, and
+# confirmed again after the 0.11 update on 2026-11-14). The D3D12 backend only performs the EDRAM
+# render-to-texture resolve when asked: gpu.d3d12.readback_resolve defaults to false
+# (docs:reference/cvars.md:255), so the resolve step this title relies on is skipped by default and
+# its lighting comes out wrong. The general knob gpu.xenos.readback_resolve stays at its "none"
+# default - for this title it is this per-driver value that matters, and turning the general one on
+# costs frame rate (REPORT.md E84-E85).
+readback_resolve = true
+
+[gpu]
+# Picture quality. Measured 2026-11-12 with the frame instrument (BFBC_FPS=1), five arms, 62 s each,
+# cold cache (logs/bfbc_260..264.log, REPORT.md E84): baseline 30.8 fps, resolution_scale=2 30.8, the
+# 4x MSAA path 30.9, 16x anisotropic 30.9, all three together 30.7. Nothing moved, because the frame
+# rate of this recompile is set by host CPU work per frame, not by the GPU (E81). So these are free in
+# frames per second, and the only question is how the picture looks.
+#
+# anisotropic_override default 3 means 4x; 5 means 16x (docs:reference/cvars.md:163). Live, but set
+# here so it holds for the first uploaded texture. It changes no colours and no edges - it only keeps
+# textures sharp at oblique angles, which is what the ground and walls look like from a first-person
+# camera.
+anisotropic_override = 5
+
+[gpu.xenos]
+# native_2x_msaa = false makes the runtime answer the title's 2x MSAA request with 4x multisampling
+# (docs:reference/cvars.md:203 - it defaults to true, so this is the opt-out). There is no setting that
+# raises the sample count the title itself asks for, so this is the way to get more than 2x here. It
+# costs nothing in frame rate in any arm measured. It is a compatibility path rather than a designed
+# quality control, which is why it is re-checked after every runtime update: the run says so in the log
+# ("2x MSAA is not supported, emulated via top-left and bottom-right samples of 4x MSAA").
+native_2x_msaa = false
+
+# Deliberately NOT set: gpu.resolution_scale_x / gpu.resolution_scale_y. Drawing the title's render
+# targets at 2x does buy real detail - hillside texture, ground debris, the weapon in the player's
+# hands (out/comparison/montage-edges.png) - and costs nothing in frame rate, but it also puts a light
+# rim around alpha-tested foliage: branches and palm fronds against the sky gain a whitish outline and
+# foliage clusters speckle, which the un-scaled frame does not have (out/comparison/montage-trees.png).
+# That was measured, not eyeballed: over a fixed region of the same moment, the scaled frame differs
+# from the un-scaled one by +11.3 average brightness, and the pixels that change a lot change almost
+# only upward (mean +60.8 up against 2.5 down) - a brightening halo. The settings kept here differ from
+# the old ones by -0.2 average, with rises and falls balanced (25.6 against 22.1), which is what
+# filtering and multisampling look like; the same region, out/comparison/montage-rim-cause.png.
+# The rim is not caused by the 4x MSAA path, and it is not fixed by
+# gpu.d3d12.draw_resolution_scaled_texture_offsets - turning that off leaves the rim and darkens the
+# scene badly (out/comparison/montage-rimA.png). The player's call was: no rim.
+# The scale is the drawing scale of the render targets, not the window size; its range is 1..8 and it
+# only ever scales up (gpu.resolution_scale_x, docs:reference/cvars.md:161-162, and it is kRestart, so
+# changing it needs a new run). To try it again, add `resolution_scale_x = 2` under [gpu].
+
+# Also deliberately NOT set, for completeness, now that 0.11 names them:
+# gpu.d3d12.use_fuzzy_alpha_epsilon (docs:reference/cvars.md:262) - alpha tested edges flicker on some
+# NVIDIA cards; this machine is not one of them and the picture does not flicker.
+# gpu.xenos.swap_post_effect (docs:reference/cvars.md:181) - `fxaa` on the swap; the title already runs
+# its own post processing, and edges measured with it were worse than with 4x multisampling.
+# gpu.vsync / gpu.frame_limit (docs:reference/cvars.md:39-40 in rex/gpu/graphics_system.h) - the title
+# paces itself (its own 30 fps wait, see src/bfbc_compat_hooks.cpp), and turning host vsync off does
+# not raise the frame rate.
+
+[hid]
+# Input for the player who starts bfbc.exe by double-clicking it, with no arguments. The control is now a
+# priority list of HID drivers (docs:reference/cvars.md:108, default "sdl3"); the 0.10 name,
+# input_backend, has no alias, so a stale flag would stop startup. xinput is listed first because that is
+# the path this project measured - gamepad input and force feedback, REPORT.md E76-E79 - and a device that
+# two drivers can see is used by the first one listed and not doubled
+# (docs:devices/input.md:35). It is the same list tools/playtest.ps1 and the settings window pass, which
+# is the whole point: a plain double-click then runs the configuration that was actually tested.
+drivers = "xinput,sdl3"
+
+# How to prove this file is the one being read, without trusting anything: put one key in it that is not a
+# setting and look for the line. On 2026-11-29 a probe line written as `"gpu.probe_from_toml_v012" = 1`
+# below the `[hid]` header produced `unknown setting 'hid.gpu.probe_from_toml_v012' from Config` (a warning,
+# the run continues) - which proves two things at once. First, the copy next to bfbc.exe is parsed. Second, a
+# quoted flat key is read **inside whatever table precedes it**, like any other key: it is not a file-wide
+# absolute name. A flat key therefore belongs at the top of the file, before the first table, or must be
+# written inside its own scope the way the lines above do. Remove the probe afterwards, and check a later run
+# for `unknown setting` to confirm it went away.
+

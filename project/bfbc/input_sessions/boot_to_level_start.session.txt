@@ -1,0 +1,23 @@
+# bfbc session: launch -> through the logos -> into the level (Sp_01 Green Acres), opening cutscene.
+#
+# This is the player's own session of 2026-11-04 21:37, transcribed from out/input/session_play1.script.txt
+# (recorded by tools/gamepad_record.ps1 while bfbc.exe was started by double-click). Only the A button was
+# used, six times. The manual run it came from reached 1,827 successful 131,072-byte reads and stopped at the
+# unregistered guest call 0x829E8500.
+#
+# Format: "<milliseconds from process start> <action>". Edit freely - the replay shim
+# (project/bfbc/src/input_shim/xinput_shim.cpp) reads this and the recorder's own output alike.
+# Run it with:  pwsh -File tools\playtest.ps1 -Script project\bfbc\input_sessions\boot_to_level_start.session.txt
+
+6633 press A
+6822 release A
+12484 press A
+12642 release A
+14637 press A
+14795 release A
+22387 press A
+22541 release A
+25021 press A
+25175 release A
+27467 press A
+27623 release A

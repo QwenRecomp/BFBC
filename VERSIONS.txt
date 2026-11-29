@@ -1,0 +1,11 @@
+rexglue: 0.12.0
+sdk config: refs/rexglue-sdk/win-amd64/lib/cmake/rexglue/rexglueConfig.cmake present=True
+sdk size (NOT copied here, obtain it yourself): files=938
+visual studio: C:\Program Files\Microsoft Visual Studio\2022\Community
+clang:  19.1.5
+clang++:  19.1.5
+msvc cl: 14.44.35207
+cmake:  3.31.6-msvc6
+ninja:  
+cmake: not on PATH in this shell; tools/vs-env.ps1 puts the Visual Studio copy on it during a build
+captured: 2026-11-29 18.55.43

@@ -1,0 +1,30 @@
+# v5: the recipe as the player described it, watching the screen.
+#
+# "it gets to introvideo, where A-button is needed, then A at single player, and A at normal difficulty"
+# Three presses at three screens. That is also why the recorded session could never reproduce the level by
+# itself: the recorder's session ended at 36.9 s, so the presses at the Single Player and difficulty screens
+# were never in it - the file only ever contained the presses up to the level intro.
+#
+# Why the presses are spaced and why they stop: pressing continuously past the level intro walks the title
+# into something that closes its own window (logs/bfbc_083.log), and pressing too rarely loses the state
+# entirely (logs/bfbc_084.log). Nothing in the log marks the menu screens themselves - in the recorded run
+# the only thing that follows greenacres.res is the level's own UI package 14 s later - so the spacing is
+# deliberately generous, and singleplayer-00.fbrb is the confirmation. The look-ahead in the shim means any
+# press that has not been applied yet is dropped once that confirmation appears.
+#
+# Times after a barrier are milliseconds from the moment the barrier was satisfied.
+
+every 1500 25 press A
+wait_log greenacres.res 120000
+
+2000 press A            # the prompt on the level intro video
+2156 release A
+
+7000 press A            # Single Player - the menu's cursor starts on it
+7156 release A
+
+15000 press A           # Normal difficulty
+15156 release A
+
+wait_log singleplayer-00.fbrb 180000
+wait_log PathData.hpd 240000

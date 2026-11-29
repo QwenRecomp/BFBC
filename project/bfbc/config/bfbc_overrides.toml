@@ -1,0 +1,46 @@
+# Manual analysis overrides for ReXGlue codegen of extracted/default.xex.
+#
+# Order matters in TOML: a bare key after a [table] header belongs to that table. The
+# scalars below are top-level codegen options, so they stay above every table header.
+#
+# The title's own C library setjmp/longjmp: _setjmp at 0x8290D040, _longjmp at 0x8290D310.
+# The embedded script engine protects every script call with
+#   lj.status = 0; lj.previous = L->errorJmp; L->errorJmp = &lj;
+#   if (setjmp(lj.b) == 0) (*f)(L, ud);
+#   L->errorJmp = lj.previous; return lj.status;
+# which recompiled is sub_825909A8 (generated/default/bfbc_recomp.164.cpp:14760-14800: the
+# frame holds lj at [r1+80], its jmp_buf [r1+96] is passed to `bl 0x8290d040`, and &lj is
+# stored to [L+112]); and it raises errors with
+#   L->errorJmp->status = code; longjmp(L->errorJmp->b, 1);
+# which is sub_82591430 (bfbc_recomp.66.cpp:14421-14424: store to [errorJmp+1360], then
+# `bl 0x8290d310` with r3 = [L+112]+16). Naming both addresses makes codegen emit the host
+# ppc_setjmp/ppc_longjmp pair (templates/codegen/pch_h.inja:274-276, emitted at
+# src/codegen/builders/context.cpp:178-192) instead of interpreting the C library's own
+# bookkeeping, so a raised script error unwinds the interpreter's frames the way it does on
+# hardware. Without it an error that should have been caught falls through the "no error
+# frame, no panic handler" path of sub_82591430 into exit(EXIT_FAILURE) -> KeBugCheck(0),
+# which is how every run so far has ended.
+setjmp_address = 0x8290D040
+longjmp_address = 0x8290D310
+
+# The automatic analysis ends with 3 unresolved tail-branch (b) targets, which blocks code
+# generation. Each caller is a one-instruction jump thunk, and the branch target was never
+# registered as a function, so the targets are declared as function entry points here and
+# their bodies are discovered from there.
+[functions]
+0x826F3AC8 = {}
+0x82573640 = {}
+0x82936828 = {}
+
+# 0x8291F8C0 is the entry point of this image. Codegen names the entry point's own body xstart
+# (src/codegen/function_graph.cpp:401-407 and 540-547 compare the address with the image entry point), but a
+# branch into it from the jump-in point at 0x8291F8B8 was emitted as a call to sub_8291F8C0, and that name is
+# only ever declared (generated/default/bfbc_funcs.73.h:378) and never defined - analysis and compilation pass
+# and the link reports it (lld-link: error: undefined symbol: sub_8291F8C0, referenced from
+# generated/default/bfbc_recomp.73.cpp:24211). Naming the entry point in the config makes the two agree:
+# a config entry sets the node name verbatim (src/codegen/phase_register.cpp:706-708), so the call and the
+# definition both say xstart. No size is given on purpose - the body belongs to the analysis, and the entry
+# must not overlap the sized entry for the jump-in point in config/bfbc_stub_sweep.toml, which is now sized to
+# stop at 0x8291F8C0. First seen while updating the project to SDK 0.11.0-dev.g351bc94d, 2026-11-14; the same
+# config linked under 0.10.0.24-dev.
+0x8291F8C0 = { name = "xstart" }

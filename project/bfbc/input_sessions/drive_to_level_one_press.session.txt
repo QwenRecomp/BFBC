@@ -1,0 +1,26 @@
+# bfbc session, faithful version: one press at the level-intro screen, then leave the title alone.
+#
+# Why this version exists: the previous script pressed every 1.5 s until the level appeared. It got the title
+# into the level intro (logs/bfbc_083.log: ea_logo_hd.res -> dolbydigital.res -> intro.res + greenacres.res,
+# with the shim stopping the press run the moment greenacres.res was opened), and then the continuing presses
+# walked the title into something that made it close its own window. The player's own recording did not press
+# like that: after the intro movie started (t=26.7 s) they pressed once, at t=27.5 s, and the level began
+# loading 14 s later. One press is the thing being reproduced.
+#
+# Barrier times are relative to the moment the previous barrier was satisfied, in milliseconds. In the
+# recorded run greenacres.res was opened at 26.7 s and the press came 0.8 s later.
+
+# The logo movies: the player pressed twice here; more than that is harmless, fewer may not advance.
+every 1500 12 press A
+wait_log dolbydigital.res 120000
+2000 press A
+2156 release A
+wait_log greenacres.res 120000
+
+# The single press at the level-intro screen, then nothing at all - the level loads by itself.
+800 press A
+956 release A
+wait_log singleplayer-00.fbrb 180000
+
+# Proof the level is really in: the AI path data of Sp_01 Green Acres.
+wait_log PathData.hpd 240000

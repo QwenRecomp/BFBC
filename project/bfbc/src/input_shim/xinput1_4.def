@@ -1,0 +1,19 @@
+; xinput1_4.def - exports for the replay shim (project/bfbc/src/input_shim/xinput_shim.cpp).
+;
+; Under 0.11 the runtime's XInput backend loads "xinput1_4.dll" by name and takes XInputGetCapabilities,
+; XInputGetState and XInputSetState by name - the driver fails if any of those three is missing, with
+; "xinput1_4.dll lacks a required export" - and fetches the guide-button variant XInputGetStateEx by
+; ordinal 100 (refs/rexglue-src/src/hid/xinput/xinput_input_driver.cpp:59-71; under 0.10 the same code sat
+; in src/input/xinput/xinput_input_driver.cpp:92-125 and also wanted XInputGetKeystroke). Exporting
+; ordinal 100 is what keeps the shim on the same path a real xinput1_4.dll puts the driver on. The rest
+; keep SDL happy if it loads this library while the game runs with the xinput driver listed first.
+LIBRARY xinput1_4
+EXPORTS
+    XInputGetCapabilities
+    XInputGetState
+    XInputGetStateEx @100
+    XInputSetState
+    XInputGetKeystroke
+    XInputEnable
+    XInputGetAudioDeviceIds
+    XInputWaitForDeviceChange

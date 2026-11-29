@@ -1,0 +1,20 @@
+# v3: the shape that worked, plus the player's one press at the level intro, and nothing after it.
+#
+# What is known from the runs, not guessed:
+#   - presses every 1.5 s from the start, continuing until the level intro opens, get the title there
+#     (logs/bfbc_083.log: ea_logo_hd.res, dolbydigital.res, intro.res, greenacres.res).
+#   - stopping the presses before that point loses it: the title opens movies\attraction.res instead
+#     (logs/bfbc_084.log, after 12 presses ended at 17 s).
+#   - continuing to press after greenacres.res also loses it - the title closed its own window
+#     (logs/bfbc_083.log, 20 further presses).
+# So: press until the level intro, then exactly the one press the player made (0.8 s after that movie
+# started in their recording), then leave it alone.
+
+every 1500 25 press A
+wait_log greenacres.res 120000
+
+800 press A
+956 release A
+
+wait_log singleplayer-00.fbrb 180000
+wait_log PathData.hpd 240000

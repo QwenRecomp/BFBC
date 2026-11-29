@@ -1,0 +1,31 @@
+# v7: press until the state arrives, then the player's exact menu presses.
+#
+# What the run comparison settled (logs/bfbc_084..089):
+#   - the logo chain is the title's own schedule: mainmenu at 1.6 s, ea_logo at 3.5 s, dolbydigital at 17.4 s,
+#     and greenacres at 25.4-25.7 s in every run that reaches it. Pressing does not speed it up.
+#   - what decides the outcome is whether the prompt that follows the dolby logo gets an answer: runs whose
+#     presses ended first fell into movies\attraction.res and closed themselves; runs that were still pressing
+#     reached the level intro. v6 (20 presses, ending at 28.5 s) missed it; v3-v5 (25 presses) did not.
+#   - therefore: no count. The count below is large enough to outlast the whole session, and the replay stops
+#     applying presses the moment the following barrier is satisfied, so "press until it arrives" is exact.
+#   - the menu presses after that are the player's own, from out/input/menu_path.script.txt aligned to
+#     logs/bfbc_088.log: +4.5, +6.0, +7.8, +9.7, +11.5 s after the level intro opened, ~150 ms each.
+#     Their whole path to the level used six presses; my clock-driven attempts used twenty or more.
+
+every 1500 200 press A
+wait_log greenacres.res 120000
+
+4500 press A
+4650 release A
+6000 press A
+6150 release A
+7800 press A
+7950 release A
+9700 press A
+9850 release A
+11500 press A
+11650 release A
+
+# Their run then needed nothing further: the level package opened by itself 7.8 s after the level intro began.
+wait_log level-00.fbrb 180000
+wait_log PathData.hpd 240000

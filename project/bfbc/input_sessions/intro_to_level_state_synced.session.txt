@@ -1,0 +1,37 @@
+# bfbc session, state-synced: logo movies -> level-intro screen -> Sp_01 Green Acres loads.
+#
+# Why not the recording's clock: the title plays its logo movies on its own schedule, and pressing during a
+# movie does nothing (measured - of six presses replayed at their recorded times, one had an effect, then the
+# title went idle and started its attract movie). What the player's recording really says is narrower: one
+# press, aimed at the level-intro screen, is what starts the level. That is what this file expresses.
+#
+# The evidence for the shape is the player's own run, out/build/win-amd64-release/logs/bfbc_079.log, with the
+# title's state read from its file opens (seconds from process start):
+#   1.8 s  menu\main\mainmenu-00.fbrb        the menu system is up
+#   3.7 s  movies\ea_logo_hd.res             logo movie 1 (presses here do nothing)
+#  17.6 s  movies\dolbydigital.res           logo movie 2
+#  26.7 s  movies\intro.res, greenacres.res  level intro
+#  27.5 s  the player's press                <- the only press that had an effect
+#  41.4 s  levels\sp_01_greenacres\ui\singleplayer-00.fbrb    the level starts loading
+#  46.0 s  AI\Levels\SP_01_GreenAcres\*\PathData.hpd          the level is really in
+#
+# Format: "<t> <action>" with barriers, see project/bfbc/src/input_shim/xinput_shim.cpp. Times after a
+# barrier count from the moment that barrier was satisfied, so the press is aimed at the screen, not at a
+# stopwatch. Run it with:
+#   pwsh -File tools\playtest.ps1 -Script project\bfbc\input_sessions\intro_to_level_state_synced.session.txt
+
+# Let the title reach its own level-intro movie. mainmenu-00.fbrb proves the menu system loaded; if the
+# machine is slower than the recorded run, the timeout (in ms) is what absorbs that.
+wait_log mainmenu-00.fbrb 120000
+wait_log greenacres.res 180000
+
+# The press that the player actually made at this point. Held for 156 ms, as recorded.
+300 press A
+456 release A
+
+# If the level has not begun to load within 25 s, aim again - once a second, five tries.
+wait_log singleplayer-00.fbrb 25000
+every 1500 5 press A
+
+# Now let the level come in on its own; the pad does nothing while it streams.
+wait_log PathData.hpd 240000

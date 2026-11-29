@@ -1,0 +1,17 @@
+# spam_a: the player's own suggestion - "just spam A-button every second or so".
+#
+# That is what the runs which reached the level intro were already doing (a 1.5 s rhythm), and it suits these
+# menus because Single Player and Normal are the default selections, so mashing A walks the cursor through them
+# without needing the d-pad. It also keeps the title out of attract mode, which is what happens when the prompt
+# after the logo chain goes unanswered (logs/bfbc_084, bfbc_089).
+#
+# The one thing kept from the state-synced design is where the pressing stops: the look-ahead drops every press
+# that has not been applied yet the moment the level package opens, so the mashing cannot carry on into the
+# level and walk the title somewhere else (logs/bfbc_083, where pressing continued past the level intro).
+#
+# 1000 ms period, held 333 ms - a thumb, not a clock edge.
+
+every 1000 240 press A
+
+wait_log level-00.fbrb 240000
+wait_log PathData.hpd 240000
