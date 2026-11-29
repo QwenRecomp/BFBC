@@ -1,7 +1,7 @@
 # Battlefield: Bad Company, recompiled for Windows (ReXGlue)
 
 The Xbox 360 title *Battlefield: Bad Company* (title id `454107F9`) recompiled into native Windows
-C++ by [ReXGlue](https://github.com/PlayfulLoop/ReXGlue) and run on D3D12. This folder is the
+C++ by [ReXGlue](https://github.com/rexglue/rexglue-sdk) and run on D3D12. This folder is the
 **project**: the codegen configuration, the CMake build, the hand-written host code the title needs,
 and the scripts used to build and to play it in a scripted way.
 
