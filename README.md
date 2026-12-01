@@ -5,7 +5,7 @@ C++ by [ReXGlue](https://github.com/rexglue/rexglue-sdk) and run on D3D12. This 
 **project**: the codegen configuration, the CMake build, the hand-written host code the title needs,
 and the scripts used to build and to play it in a scripted way.
 
-It is not the game and not the emulator: you supply both.
+SHA256 of default.xex 80171DF24ED3CC602AFD360C955FE9C96BE9EBD9F3B97581498AD18E9B357F4F
 
 Proven state, so you know what you are building: a human player has completed the full single-player
 campaign with a build made from this project (on SDK 0.10 and on 0.11). On the current SDK (0.12) the
